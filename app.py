@@ -1,81 +1,75 @@
-
 import streamlit as st
 
 from connections import load_servers, test_connection
 from dashboard_utils import render_server_selector
+from collector import ensure_background_collector
 
 
 st.set_page_config(
-    page_title="SQL Server Performance Dashboard",
+    page_title="Painel de Desempenho SQL Server",
     page_icon="📊",
     layout="wide"
 )
 
+st.title("Painel de Desempenho SQL Server")
+st.caption("Monitorização centralizada e análise de desempenho de SQL Server.")
 
-st.title("SQL Server Performance Dashboard")
-
-st.caption(
-    "Centralized SQL Server monitoring and performance analysis."
-)
-
-
-# Load configured servers
+# Carregar servidores configurados
 servers = load_servers()
 
+# Arranca a recolha de histórico em segundo plano (alimenta a Deteção de Anomalias).
+# Uma falha aqui nunca deve impedir o painel de abrir.
+try:
+    ensure_background_collector()
+except Exception:
+    pass
 
-# Server selection
+# Seleção de servidor
 selected_server = render_server_selector(servers)
-
 
 if selected_server:
 
     st.sidebar.divider()
 
-    if st.sidebar.button("Test Connection", use_container_width=True):
+    if st.sidebar.button("Testar ligação", use_container_width=True):
 
-        with st.spinner("Testing SQL Server connection..."):
-
+        with st.spinner("A testar a ligação ao SQL Server..."):
             result = test_connection(selected_server)
 
         if result["status"] == "Connected":
-
-            st.sidebar.success("Connection successful")
-
+            st.sidebar.success("Ligação efetuada com sucesso")
             st.success(
-                f"Connected to {result['server']} "
-                f"using login {result['login']}"
+                f"Ligado a {result['server']} "
+                f"com o login {result['login']}"
             )
-
         else:
-
-            st.sidebar.error("Connection failed")
+            st.sidebar.error("Falha na ligação")
             st.error(result["error"])
 
+    st.subheader("Área de monitorização")
 
-    st.subheader("Monitoring workspace")
-
-    st.write(
-        "Select a module from the sidebar:"
-    )
+    st.write("Selecione um módulo no menu lateral:")
 
     st.markdown("""
-    - **Overview:** Server health, databases and sessions.
-    - **Query Performance:** Expensive and active queries.
-    - **Blocking & Deadlocks:** Blocking chains and deadlock evidence.
-    - **Storage & I/O:** Database file sizes and I/O latency.
-    - **Wait Statistics:** SQL Server wait categories.
+    - **Visão Geral:** Estado do servidor, bases de dados e sessões.
+    - **Desempenho de Queries:** Queries ativas e mais dispendiosas.
+    - **Bloqueios e Deadlocks:** Cadeias de bloqueio e evidências de deadlocks.
+    - **Armazenamento e I/O:** Tamanho dos ficheiros das bases de dados e latência de I/O.
+    - **Estatísticas de Espera:** Categorias de espera do SQL Server.
+    - **Assistente de Performance:** Diagnóstico de queries, planos, índices e memória, por severidade.
+    - **SQL Agent Jobs:** Estado, histórico, falhas e durações anormais dos jobs.
+    - **Deteção de Anomalias:** Comparação com o histórico (média móvel, desvio padrão e Z-score).
     """)
 
     st.info(
-        f"Selected server: {selected_server['name']} "
+        f"Servidor selecionado: {selected_server['name']} "
         f"({selected_server['server']})"
     )
 
     st.caption(
-        "The dashboard performs read-only monitoring. "
-        "It does not modify databases or server configuration."
+        "O painel faz apenas monitorização em modo de leitura. "
+        "Não altera bases de dados nem a configuração do servidor."
     )
 
 else:
-
-    st.warning("Configure at least one SQL Server to continue.")
+    st.warning("Configure pelo menos um servidor SQL Server para continuar.")

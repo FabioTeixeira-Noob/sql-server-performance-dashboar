@@ -5,3 +5,8 @@ __pycache__/
 .streamlit/secrets.toml
 .env
 .DS_Store
+# Histórico local de métricas (gerado pelo painel)
+data/
+*.db
+*.db-wal
+*.db-shm

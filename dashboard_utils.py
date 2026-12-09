@@ -45,7 +45,7 @@ def render_server_selector(servers):
         server_options[label] = config
 
     selected_name = st.sidebar.selectbox(
-        "Select SQL Server",
+        "Selecionar servidor SQL",
         options=list(server_options.keys()),
         key="selected_sql_server",
     )
@@ -60,7 +60,7 @@ def get_selected_server(servers=None):
         servers = load_servers()
     selected = render_server_selector(servers)
     if not selected:
-        st.warning("Configure at least one SQL Server in .streamlit/secrets.toml.")
+        st.warning("Configure pelo menos um servidor SQL Server em .streamlit/secrets.toml.")
         st.stop()
     return selected
 
